@@ -1,69 +1,81 @@
-import Image from "next/image";
 
-export default function Home() {
+import CreateTodo from "./components/CreateTodo";
+import EditTodo from "./components/EditTodo";
+import DeleteTodo from "./components/DeleteTodo";
+import AddTodoImages from "./components/AddTodoImages";
+import DeleteTodoImage from "./components/DeleteTodoImage";
+
+async function Home() {
+  const response = await fetch(
+    "https://to-dos-api.softclub.tj/api/todos"
+  );
+
+  if (!response.ok) {
+    throw new Error("Failed to fetch todos");
+  }
+
+  const user = await response.json();
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+    <div className="min-h-screen bg-gray-50 p-10">
+      <CreateTodo />
+
+      <h1 className="mb-5 text-3xl font-bold">Todos</h1>
+
+      <div className="overflow-x-auto rounded-xl border bg-white shadow">
+        <table className="w-full text-left">
+          <thead className="bg-gray-100">
+            <tr>
+              <th className="p-4">ID</th>
+              <th className="p-4">Name</th>
+              <th className="p-4">Description</th>
+              <th className="p-4">Priority</th>
+              <th className="p-4">Status</th>
+              <th className="p-4">User</th>
+              <th className="p-4">Images</th>
+              <th className="p-4">Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {user.data.map((todo: any) => (
+              <tr key={todo.id} className="border-t hover:bg-gray-50">
+                <td className="p-4">{todo.id}</td>
+                <td className="p-4 font-semibold">{todo.name}</td>
+                <td className="p-4">{todo.description}</td>
+                <td className="p-4"><span className="rounded bg-blue-100 px-3 py-1">{todo.priority}</span></td>
+                <td className="p-4">
+                  {todo.isCompleted ? (
+                    <span className="text-green-600">Completed</span>
+                  ) : (
+                    <span className="text-orange-500">Not Completed</span>
+                  )}
+                </td>
+                <td className="p-4">{todo.userId}</td>
+                <td className="p-4">
+                  <div className="flex flex-wrap gap-2">
+                    {todo.images?.map((image: any) => (
+                      <div key={image.id}>
+                        <img src={image.url} alt={todo.name} className="h-16 w-16 rounded object-contain"/>
+                        <DeleteTodoImage imageId={image.id} />
+                      </div>
+                    ))}
+                  </div>
+                  <AddTodoImages id={todo.id} />
+                </td>
+
+                <td className="p-4">
+                  <div className="flex flex-col gap-2">
+                    <EditTodo todo={todo} />
+                    <DeleteTodo id={todo.id} />
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
+export default Home;
